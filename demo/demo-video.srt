@@ -1,0 +1,115 @@
+1
+00:00:00,280 --> 00:00:03,307
+Meet PebblePay: pay any local bill with any Solana token.
+
+2
+00:00:03,307 --> 00:00:07,609
+Built for one consumer question: could someone new to crypto use it without help?
+
+3
+00:00:07,609 --> 00:00:12,814
+Merchants price in 9 everyday currencies, settling exact USDC up to 99% cheaper than credit cards.
+
+4
+00:00:13,354 --> 00:00:20,523
+At Cafe Lumi in Paris, €12.50 converts via live CoinGecko FX into exact $13.53 USDC.
+
+5
+00:00:20,523 --> 00:00:27,350
+Spending SOL shows green Ready to Pay: 0.1992 SOL at €0.0017 (0.01%) extra cost.
+
+6
+00:00:27,690 --> 00:00:32,483
+Solana network fee stays under $0.001, saving €0.64 vs a 2.9% + $0.30 credit card,
+
+7
+00:00:32,483 --> 00:00:35,113
+with a pure-SVG scannable Solana Pay QR code.
+
+8
+00:00:35,653 --> 00:00:41,504
+Verify on Solana Mainnet dry-runs the real unsigned Jupiter v6 atomic swap-to-USDC transaction:
+
+9
+00:00:41,504 --> 00:00:44,953
+Verified on Mainnet (72,183 CU), moving zero real funds.
+
+10
+00:00:45,293 --> 00:00:49,724
+Swap route & safety checks shows 5/5 green checks, Raydium CLMM ExactOut routing,
+
+11
+00:00:49,724 --> 00:00:53,773
+a 0.5% slippage ceiling, and the merchant's USDC Associated Token Account.
+
+12
+00:00:54,313 --> 00:00:58,848
+On live drained pool ZOTH ($0.0083 reserve vs $11.99M wash volume),
+
+13
+00:00:58,848 --> 00:01:02,030
+PebblePay flips red: BLOCKED — UNSAFE TO SPEND.
+
+14
+00:01:02,370 --> 00:01:08,649
+It veils the QR code (Paused for safety) and exposes a 99.9% loss ($0.01 USDC received),
+
+15
+00:01:08,649 --> 00:01:12,002
+offering 1-click Switch to USDC to save €12.49.
+
+16
+00:01:12,542 --> 00:01:20,301
+Across 17 Mainnet-verified tokens at Slot #477,223,741 (10 SPL + 5 xStock RWAs + 2 traps),
+
+17
+00:01:20,301 --> 00:01:25,904
+all 15 safe tokens settle between 0.003% and 0.63% checkout cost.
+
+18
+00:01:26,244 --> 00:01:28,956
+Dramatically below the 5.12% traditional card fee,
+
+19
+00:01:28,956 --> 00:01:33,023
+while the red guardrail zone cleanly blocks Pixel and ZOTH before checkout.
+
+20
+00:01:33,563 --> 00:01:41,596
+Dark Mode + Token-2022 xStock RWAs: pay €12.50 with 0.0401 GLDx while the merchant settles exact USDC,
+
+21
+00:01:41,596 --> 00:01:48,133
+alongside TSLAx, NVDAx, SPCXx, and BRK.Bx — with a camera-scannable white QR frame.
+
+22
+00:01:48,673 --> 00:01:54,766
+Create a Bill offers 9 custom currency pills with zero native dropdowns.
+
+23
+00:01:54,766 --> 00:02:03,312
+Harbor Coffee Roasters £18.00 locks to exact $23.35 USDC (1 GBP = $1.2964), with instant link and QR.
+
+24
+00:02:03,852 --> 00:02:07,668
+Across Paris, London, Tokyo, Lagos, Manila, and NYC,
+
+25
+00:02:07,668 --> 00:02:12,951
+PebblePay cuts merchant fees by 98.4% to 99.0% compared to credit cards.
+
+26
+00:02:13,291 --> 00:02:19,629
+6/6 live Solana Mainnet dry-runs pass (USDC 22,270 CU to WIF 178,472 CU, zero real funds moved),
+
+27
+00:02:19,629 --> 00:02:24,251
+with honest GLDx unsigned 541-byte TX status and ZOTH blocked at 0 CU.
+
+28
+00:02:24,791 --> 00:02:31,679
+MIT open-source and zero-key reproducible: pip install -e ".[dev]", 31/31 pytest checks, pebblepay-server on :8088.
+
+29
+00:02:31,679 --> 00:02:38,387
+Data provided by CoinGecko (coingecko.com/en/api) | On-chain data provided by GeckoTerminal (geckoterminal.com).

@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="PebblePay — Pay any local-currency bill with any Solana token while the merchant receives exact USDC.">
+  <title>PebblePay — Pay With Any Solana Token</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230D9488'/%3E%3Cpath d='M9.5 18.5c0-4.4 3.4-8 7.8-8 3 0 5.2 1.8 5.2 4.6 0 3.2-2.7 5.4-6.2 5.4h-2.8v3.5' fill='none' stroke='%23FFFFFF' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='21.5' cy='22' r='2.2' fill='%23A7F3D0'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('pebblepay-theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header: Brand, 2-Mode Switcher, Live Status, Theme Toggle, Single Accent CTA -->
+    <header class="app-header">
+      <div class="header-left">
+        <a href="/" class="brand-lockup" aria-label="PebblePay Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 14.2c0-3.8 2.9-6.7 6.7-6.7 2.6 0 4.5 1.5 4.5 3.9 0 2.8-2.3 4.6-5.4 4.6H9.8V19" />
+              <circle cx="17.5" cy="17.8" r="1.4" />
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-name">PebblePay</span>
+            <span class="brand-sub">Solana Pay Checkout</span>
+          </span>
+        </a>
+
+        <nav class="mode-switcher" role="tablist" aria-label="Application mode">
+          <button
+            type="button"
+            role="tab"
+            id="tab-checkout"
+            class="mode-pill is-active"
+            data-mode="checkout"
+            aria-selected="true"
+            aria-controls="view-checkout"
+          >
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2.5" y="4.5" width="15" height="11" rx="2.2" />
+              <path d="M2.5 8.5h15" />
+            </svg>
+            <span>Pay Checkout</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-builder"
+            class="mode-pill"
+            data-mode="builder"
+            aria-selected="false"
+            aria-controls="view-builder"
+          >
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 3.5h10a1.5 1.5 0 0 1 1.5 1.5v11.5L14 15l-2 1.5-2-1.5-2 1.5-2-1.5-2.5 1.5V5A1.5 1.5 0 0 1 5 3.5Z" />
+              <path d="M7.5 7.5h5M7.5 10.5h3.5" />
+            </svg>
+            <span>Create a Bill</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="header-right">
+        <div class="live-status-pill" id="live-status-pill" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-label" id="header-fx-status">CoinGecko FX</span>
+          <span class="status-sep" aria-hidden="true"></span>
+          <span class="status-slot tabular" id="header-slot-status">Mainnet --</span>
+        </div>
+
+        <button
+          type="button"
+          id="theme-toggle-btn"
+          class="icon-btn"
+          aria-label="Toggle light and dark theme"
+        >
+          <svg class="icon-sun" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="10" cy="10" r="3.4" />
+            <path d="M10 2.5v1.6M10 15.9v1.6M4.7 4.7l1.1 1.1M14.2 14.2l1.1 1.1M2.5 10h1.6M15.9 10h1.6M4.7 15.3l1.1-1.1M14.2 5.8l1.1-1.1" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16.2 12.1A6.5 6.5 0 0 1 7.9 3.8a6.6 6.6 0 1 0 8.3 8.3Z" />
+          </svg>
+        </button>
+
+        <button type="button" id="header-share-btn" class="btn-primary header-cta">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8.5 11.5 11.5 8.5" />
+            <path d="M10.8 6.2 12.4 4.6a2.8 2.8 0 0 1 4 4l-1.6 1.6" />
+            <path d="M9.2 13.8 7.6 15.4a2.8 2.8 0 0 1-4-4l1.6-1.6" />
+          </svg>
+          <span id="header-share-label">Share Link</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace: 2 Clean Modes -->
+    <main class="app-main">
+      <!-- MODE 1: PAY CHECKOUT -->
+      <section
+        id="view-checkout"
+        class="mode-view two-col-grid is-visible"
+        role="tabpanel"
+        aria-labelledby="tab-checkout"
+      >
+        <!-- Left Column: Bill & Token Selection -->
+        <div class="surface-panel panel-left">
+          <!-- 1. Real-World Merchant Preset Strip -->
+          <div class="section-block preset-section">
+            <div class="section-eyebrow-row">
+              <span class="eyebrow">Real-world bills</span>
+              <span class="eyebrow-hint">Pick a bill to test live CoinGecko FX</span>
+            </div>
+            <div class="preset-strip" id="preset-strip" role="group" aria-label="Sample merchant bills">
+              <!-- Populated from /api/catalog presets -->
+            </div>
+          </div>
+
+          <hr class="hairline">
+
+          <!-- 2. Clean Merchant Bill Summary -->
+          <div class="section-block bill-summary" id="bill-summary">
+            <div class="bill-identity">
+              <div class="bill-merchant-row">
+                <h1 class="bill-merchant" id="bill-merchant-name">Loading checkout...</h1>
+                <span class="custom-bill-tag is-hidden" id="custom-bill-tag">Custom bill</span>
+              </div>
+              <p class="bill-item" id="bill-item-label">Fetching live multi-currency rates</p>
+            </div>
+            <div class="bill-amount-block">
+              <div class="bill-fiat tabular" id="bill-fiat-amount">--</div>
+              <div class="bill-usdc-line tabular" id="bill-usdc-line">Merchant settles in exact USDC</div>
+            </div>
+          </div>
+
+          <hr class="hairline">
+
+          <!-- 3. Payment Token Selector -->
+          <div class="token-selector-wrap">
+            <div class="token-toolbar">
+              <div class="category-tabs" id="category-tabs" role="tablist" aria-label="Token categories">
+                <button type="button" role="tab" class="cat-pill is-active" data-category="everyday" aria-selected="true">
+                  Everyday Crypto
+                </button>
+                <button type="button" role="tab" class="cat-pill" data-category="rwa" aria-selected="false">
+                  Gold &amp; Stocks
+                </button>
+                <button type="button" role="tab" class="cat-pill" data-category="guardrail_demo" aria-selected="false">
+                  Safety Test
+                </button>
+              </div>
+
+              <button type="button" id="open-wallet-btn" class="btn-soft btn-wallet-trigger">
+                <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3.5 6.5A2 2 0 0 1 5.5 4.5h9a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-7Z" />
+                  <path d="M13 10h3.5v2H13a1 1 0 0 1 0-2Z" />
+                </svg>
+                <span id="wallet-btn-label">Check My Wallet</span>
+              </button>
+            </div>
+
+            <!-- Active Wallet Summary Bar (Shown only when a wallet has been scanned) -->
+            <div class="wallet-active-bar is-hidden" id="wallet-active-bar">
+              <div class="wallet-active-info">
+                <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m5 10.2 3.2 3.2L15 6.6" />
+                </svg>
+                <span id="wallet-active-text">Wallet scanned</span>
+              </div>
+              <div class="wallet-active-actions">
+                <button type="button" id="wallet-reopen-btn" class="text-link-btn">View balances</button>
+                <button type="button" id="wallet-clear-btn" class="text-link-btn">Clear</button>
+              </div>
+            </div>
+
+            <!-- Custom Token Active Indicator (When checking an arbitrary pasted mint) -->
+            <div class="custom-token-bar is-hidden" id="custom-token-bar">
+              <div class="custom-token-info">
+                <span class="custom-token-badge">Custom mint</span>
+                <span id="custom-token-label" class="tabular"></span>
+              </div>
+              <button type="button" id="custom-token-clear-btn" class="text-link-btn">Back to list</button>
+            </div>
+
+            <!-- Scrollable Token Grid (localized scroll only if needed) -->
+            <div class="token-grid" id="token-grid" role="radiogroup" aria-label="Choose a token to pay with">
+              <!-- Populated from /api/catalog tokens -->
+            </div>
+
+            <!-- Compact Custom Solana Mint Input -->
+            <form class="custom-mint-form" id="custom-mint-form" novalidate>
+              <label for="custom-mint-input" class="sr-only">Paste any Solana token address</label>
+              <div class="mint-input-wrap">
+                <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="9" cy="9" r="5.5" />
+                  <path d="m13.5 13.5 3.5 3.5" />
+                </svg>
+                <input
+                  type="text"
+                  id="custom-mint-input"
+                  class="text-input mint-input"
+                  placeholder="Paste any Solana token address (mint)"
+                  autocomplete="off"
+                  spellcheck="false"
+                >
+              </div>
+              <button type="submit" id="custom-mint-submit" class="btn-outline">Check</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Right Column: Plain-English Verdict, Receipt Breakdown & Solana Pay Settlement -->
+        <div class="surface-panel panel-right">
+          <!-- 1. Big Plain-English Guardrail Banner -->
+          <div class="guardrail-banner status-ready" id="guardrail-banner" aria-live="polite">
+            <div class="guardrail-top">
+              <div class="guardrail-icon" id="guardrail-icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="10" cy="10" r="7.5" />
+                  <path d="m6.8 10.2 2.2 2.2 4.4-4.6" />
+                </svg>
+              </div>
+              <div class="guardrail-copy">
+                <div class="guardrail-badge-row">
+                  <span class="verdict-pill" id="guardrail-badge">Checking price...</span>
+                  <span class="live-quote-tag" id="quote-source-tag">Live quote</span>
+                </div>
+                <h2 class="guardrail-headline" id="guardrail-headline">Preparing your live payment quote</h2>
+                <p class="guardrail-explanation" id="guardrail-explanation">
+                  Checking pool liquidity and conversion cost before you pay.
+                </p>
+              </div>
+              <button type="button" id="switch-save-btn" class="btn-switch-save is-hidden">
+                <span id="switch-save-label">Switch to save</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Crystal-Clear Receipt Math Rows -->
+          <div class="receipt-block" id="receipt-block">
+            <div class="receipt-row receipt-row-primary">
+              <span class="receipt-label">You pay</span>
+              <span class="receipt-value tabular" id="receipt-you-pay">--</span>
+            </div>
+            <div class="receipt-row">
+              <span class="receipt-label">Extra conversion cost</span>
+              <span class="receipt-value tabular" id="receipt-extra-cost">--</span>
+            </div>
+            <div class="receipt-row">
+              <span class="receipt-label">Solana network fee</span>
+              <span class="receipt-value-group">
+                <span class="receipt-value tabular" id="receipt-network-fee">&lt; $0.001</span>
+                <span class="savings-pill tabular is-hidden" id="receipt-card-savings"></span>
+              </span>
+            </div>
+            <div class="receipt-row">
+              <span class="receipt-label">Merchant receives</span>
+              <span class="receipt-value-stack">
+                <span class="receipt-value tabular" id="receipt-merchant-usdc">--</span>
+                <span class="receipt-subnote" id="receipt-settlement-note">Atomic swap-to-USDC settlement</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- 3. 3-Token Cheapest Way to Pay Quick Compare -->
+          <div class="compare-section">
+            <div class="section-eyebrow-row">
+              <span class="eyebrow">Cheapest ways to pay this bill</span>
+              <span class="eyebrow-hint">Click any option to switch instantly</span>
+            </div>
+            <div class="compare-grid" id="compare-grid">
+              <!-- Populated from quote.alternatives -->
+            </div>
+          </div>
+
+          <hr class="hairline">
+
+          <!-- 4. Solana Pay QR + Live Mainnet Dry-Run Verification -->
+          <div class="settlement-split">
+            <!-- QR Column -->
+            <div class="qr-column">
+              <div class="qr-frame-wrap">
+                <div class="qr-box" id="checkout-qr-box" aria-label="Solana Pay QR code">
+                  <div class="qr-placeholder">Generating QR...</div>
+                </div>
+                <div class="qr-blocked-veil is-hidden" id="qr-blocked-veil">
+                  <svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10 3.2 17 15.8H3L10 3.2Z" />
+                    <path d="M10 8.2v3.4M10 13.8h.01" />
+                  </svg>
+                  <span class="qr-veil-title">Paused for safety</span>
+                  <button type="button" id="qr-veil-switch-btn" class="btn-veil-primary">Switch to safe token</button>
+                  <button type="button" id="qr-veil-reveal-btn" class="text-link-btn qr-veil-link">Show QR anyway</button>
+                </div>
+              </div>
+
+              <div class="qr-controls">
+                <div class="mini-seg" role="group" aria-label="QR code format">
+                  <button type="button" class="mini-seg-btn is-active" data-qr-mode="tx_request" id="qr-mode-tx">Swap-to-USDC</button>
+                  <button type="button" class="mini-seg-btn" data-qr-mode="transfer" id="qr-mode-transfer">Direct USDC</button>
+                </div>
+                <button type="button" id="copy-checkout-uri-btn" class="btn-outline btn-compact btn-full">
+                  <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="7" y="7" width="9.5" height="9.5" rx="1.8" />
+                    <path d="M13 7V5.2A1.7 1.7 0 0 0 11.3 3.5H5.2A1.7 1.7 0 0 0 3.5 5.2v6.1A1.7 1.7 0 0 0 5.2 13H7" />
+                  </svg>
+                  <span id="copy-checkout-uri-label">Copy Payment Link</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Mainnet Dry-Run Verification Column -->
+            <div class="verify-column">
+              <div class="verify-header">
+                <span class="eyebrow">Mainnet preflight check</span>
+                <span class="honesty-pill">Zero real funds moved</span>
+              </div>
+
+              <p class="verify-lead">
+                Test this exact payment against live Solana Mainnet before scanning with your wallet.
+              </p>
+
+              <button type="button" id="verify-mainnet-btn" class="btn-primary btn-verify">
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 2.6 16.5 5v4.6c0 4.1-2.8 6.9-6.5 8.1-3.7-1.2-6.5-4-6.5-8.1V5L10 2.6Z" />
+                  <path d="m7.2 10.2 2 2 3.8-4" />
+                </svg>
+                <span id="verify-mainnet-label">Verify on Solana Mainnet (Dry-Run)</span>
+              </button>
+
+              <!-- Live Verification Status Box -->
+              <div class="verify-result-box" id="verify-result-box" aria-live="polite">
+                <div class="verify-idle-state" id="verify-idle-state">
+                  <span class="verify-idle-title">Ready to dry-run</span>
+                  <span class="verify-idle-sub">Checks slot, compute units, network fee, and merchant USDC account on Solana Mainnet.</span>
+                </div>
+
+                <div class="verify-live-state is-hidden" id="verify-live-state">
+                  <div class="verify-status-row">
+                    <span class="verify-badge" id="sim-status-badge">Verified</span>
+                    <span class="verify-slot tabular" id="sim-slot">Slot --</span>
+                  </div>
+                  <div class="verify-metrics-grid">
+                    <div class="verify-metric">
+                      <span class="metric-k">Settlement</span>
+                      <span class="metric-v" id="sim-program">--</span>
+                    </div>
+                    <div class="verify-metric">
+                      <span class="metric-k">Compute</span>
+                      <span class="metric-v tabular" id="sim-units">--</span>
+                    </div>
+                    <div class="verify-metric">
+                      <span class="metric-k">Network fee</span>
+                      <span class="metric-v tabular" id="sim-fee">--</span>
+                    </div>
+                  </div>
+                  <div class="verify-honesty-note" id="sim-honesty-note">
+                    Dry-Run Simulation — Zero Real Funds Moved
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. Progressive-Disclosure Trigger Row (Opens Math & Safety Drawer cleanly) -->
+          <div class="drawer-trigger-bar">
+            <button
+              type="button"
+              id="math-drawer-trigger"
+              class="drawer-trigger-btn"
+              aria-expanded="false"
+              aria-controls="math-drawer"
+            >
+              <span class="drawer-trigger-left">
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 6h12M4 10h8M4 14h10" />
+                </svg>
+                <span>See swap route &amp; safety checks</span>
+              </span>
+              <span class="drawer-trigger-right">
+                <span class="drawer-trigger-meta tabular" id="math-drawer-preview">3 safety checks</span>
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m7.5 5 5 5-5 5" />
+                </svg>
+              </span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODE 2: CREATE A BILL (MERCHANT POS CASHIER) -->
+      <section
+        id="view-builder"
+        class="mode-view two-col-grid is-hidden"
+        role="tabpanel"
+        aria-labelledby="tab-builder"
+      >
+        <!-- Left Column: Merchant Cashier Form -->
+        <div class="surface-panel panel-builder-form">
+          <div class="builder-head">
+            <span class="eyebrow">Merchant Point of Sale</span>
+            <h1 class="builder-title">Create a local-currency bill</h1>
+            <p class="builder-subtitle">
+              Price in your everyday currency. Customers pay with any Solana token while you settle in exact USDC.
+            </p>
+          </div>
+
+          <hr class="hairline">
+
+          <form id="builder-form" class="builder-form" novalidate>
+            <div class="field-group">
+              <span class="field-label">1. Choose your currency</span>
+              <div class="currency-pill-grid" id="builder-currency-grid" role="radiogroup" aria-label="Merchant local currency">
+                <!-- Populated from /api/catalog currencies (9 custom pills, zero <select>) -->
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="builder-amount" class="field-label">2. Bill amount</label>
+                <span class="field-live-fx tabular" id="builder-usdc-preview">Settles as -- USDC</span>
+              </div>
+              <div class="amount-input-row">
+                <span class="currency-prefix tabular" id="builder-currency-symbol">$</span>
+                <input
+                  type="number"
+                  id="builder-amount"
+                  class="text-input amount-input tabular"
+                  min="0.01"
+                  step="any"
+                  value="18.00"
+                  placeholder="0.00"
+                  required
+                >
+                <button type="button" id="builder-sample-btn" class="btn-soft btn-compact">Use sample</button>
+              </div>
+            </div>
+
+            <div class="field-two-col">
+              <div class="field-group">
+                <label for="builder-merchant-name" class="field-label">3. Merchant name</label>
+                <input
+                  type="text"
+                  id="builder-merchant-name"
+                  class="text-input"
+                  value="Harbor Coffee Roasters"
+                  placeholder="Your shop or business name"
+                  maxlength="64"
+                  required
+                >
+              </div>
+              <div class="field-group">
+                <label for="builder-item-label" class="field-label">4. Item or invoice note</label>
+                <input
+                  type="text"
+                  id="builder-item-label"
+                  class="text-input"
+                  value="Specialty Pour-Over & Pastry"
+                  placeholder="What is this bill for?"
+                  maxlength="80"
+                  required
+                >
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="builder-wallet" class="field-label">5. Receiving Solana wallet (optional)</label>
+                <span class="field-hint">Defaults to verified demo USDC receiver</span>
+              </div>
+              <input
+                type="text"
+                id="builder-wallet"
+                class="text-input mono-input"
+                placeholder="Paste your Solana wallet address or keep default"
+                autocomplete="off"
+                spellcheck="false"
+              >
+            </div>
+
+            <div class="builder-error-msg is-hidden" id="builder-error-msg" role="alert"></div>
+
+            <div class="builder-submit-row">
+              <button type="submit" id="builder-generate-btn" class="btn-primary btn-lg">
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="5.5" height="5.5" rx="1" />
+                  <rect x="11.5" y="3" width="5.5" height="5.5" rx="1" />
+                  <rect x="3" y="11.5" width="5.5" height="5.5" rx="1" />
+                  <path d="M12 12h1.8v1.8H12zM15.2 12H17v1.8h-1.8zM12 15.2h1.8V17H12zM15.2 15.2H17V17h-1.8z" />
+                </svg>
+                <span id="builder-generate-label">Generate Solana Pay Checkout</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Right Column: Live Merchant Checkout Preview -->
+        <div class="surface-panel panel-builder-preview">
+          <div class="preview-header-row">
+            <div>
+              <span class="eyebrow">Customer Checkout Preview</span>
+              <h2 class="preview-merchant" id="preview-merchant-name">Harbor Coffee Roasters</h2>
+              <p class="preview-item" id="preview-item-label">Specialty Pour-Over &amp; Pastry</p>
+            </div>
+            <div class="preview-amount-box">
+              <div class="preview-fiat tabular" id="preview-fiat-amount">--</div>
+              <div class="preview-usdc tabular" id="preview-usdc-amount">Exact -- USDC</div>
+            </div>
+          </div>
+
+          <hr class="hairline">
+
+          <div class="preview-qr-stage">
+            <div class="qr-box qr-box-lg" id="builder-qr-box" aria-label="Generated merchant Solana Pay QR code">
+              <div class="qr-placeholder">Click Generate to create QR</div>
+            </div>
+
+            <div class="preview-qr-meta">
+              <div class="mini-seg" role="group" aria-label="Merchant QR format">
+                <button type="button" class="mini-seg-btn is-active" data-builder-qr="tx_request" id="builder-qr-tx">Swap-to-USDC QR</button>
+                <button type="button" class="mini-seg-btn" data-builder-qr="transfer" id="builder-qr-transfer">Direct USDC URI</button>
+              </div>
+
+              <div class="preview-detail-list">
+                <div class="preview-detail-row">
+                  <span class="detail-k">Invoice ID</span>
+                  <span class="detail-v mono tabular" id="preview-invoice-id">Not generated yet</span>
+                </div>
+                <div class="preview-detail-row">
+                  <span class="detail-k">Merchant USDC ATA</span>
+                  <span class="detail-v mono" id="preview-merchant-ata">--</span>
+                </div>
+                <div class="preview-detail-row">
+                  <span class="detail-k">CoinGecko FX rate</span>
+                  <span class="detail-v tabular" id="preview-fx-rate">--</span>
+                </div>
+              </div>
+
+              <div class="share-link-box">
+                <span class="detail-k">Shareable checkout link</span>
+                <div class="share-link-row">
+                  <input
+                    type="text"
+                    id="builder-share-url"
+                    class="text-input mono-input share-url-input"
+                    readonly
+                    value=""
+                    aria-label="Shareable checkout URL"
+                  >
+                  <button type="button" id="builder-copy-link-btn" class="btn-outline btn-compact">Copy</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <hr class="hairline">
+
+          <div class="preview-footer-actions">
+            <button type="button" id="preview-as-customer-btn" class="btn-primary btn-lg">
+              <span>Preview as Customer</span>
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4.5 10h11M11 5.5 15.5 10 11 14.5" />
+              </svg>
+            </button>
+            <button type="button" id="builder-copy-uri-btn" class="btn-outline btn-lg">Copy Solana Pay URI</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Prominent CoinGecko & GeckoTerminal Attribution Footer -->
+    <footer class="app-footer">
+      <div class="footer-left">
+        <span class="footer-note">Non-custodial Solana Pay checkout. Dry-run checks never move real funds.</span>
+      </div>
+      <div class="footer-right">
+        <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer" class="attr-link">Data provided by CoinGecko</a>
+        <span class="footer-sep" aria-hidden="true"></span>
+        <a href="https://www.geckoterminal.com" target="_blank" rel="noopener noreferrer" class="attr-link">On-chain data provided by GeckoTerminal</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- CUSTOM POPOVER MODAL: CHECK MY SOLANA WALLET -->
+  <div class="overlay-backdrop" id="wallet-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="wallet-modal-title">
+    <div class="modal-sheet wallet-sheet">
+      <div class="sheet-header">
+        <div>
+          <span class="eyebrow">Read-only Mainnet Balance Check</span>
+          <h2 class="sheet-title" id="wallet-modal-title">Check which tokens in your wallet can pay</h2>
+        </div>
+        <button type="button" class="icon-btn sheet-close-btn" id="close-wallet-modal" aria-label="Close wallet checker">
+          <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5.5 5.5 14.5 14.5M14.5 5.5l-9 9" />
+          </svg>
+        </button>
+      </div>
+
+      <p class="sheet-sub">
+        Paste any Solana wallet address or try a real Mainnet sample wallet below. Reads SPL and Token-2022 balances with zero wallet connection required.
+      </p>
+
+      <form id="wallet-lookup-form" class="wallet-form" novalidate>
+        <label for="wallet-address-input" class="sr-only">Solana wallet address</label>
+        <input
+          type="text"
+          id="wallet-address-input"
+          class="text-input mono-input"
+          placeholder="Paste a Solana wallet address (Base58)"
+          autocomplete="off"
+          spellcheck="false"
+        >
+        <button type="submit" id="wallet-scan-submit" class="btn-primary">Scan Wallet</button>
+      </form>
+
+      <div class="demo-wallets-block">
+        <span class="eyebrow">1-click Mainnet demo wallets</span>
+        <div class="demo-wallets-list" id="demo-wallets-list">
+          <!-- Populated from /api/catalog demo_wallets -->
+        </div>
+      </div>
+
+      <div class="wallet-results-section" id="wallet-results-section">
+        <div class="wallet-results-empty" id="wallet-results-empty">
+          Pick a demo wallet above or paste your address to rank the cheapest tokens you already hold.
+        </div>
+        <div class="wallet-results-list is-hidden" id="wallet-results-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROGRESSIVE-DISCLOSURE SLIDE-OVER DRAWER: SWAP ROUTE, SAFETY CHECKS & PROOF -->
+  <div class="overlay-backdrop drawer-backdrop" id="math-drawer" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="math-drawer-title">
+    <aside class="drawer-panel">
+      <div class="sheet-header">
+        <div>
+          <span class="eyebrow">Payment Transparency</span>
+          <h2 class="sheet-title" id="math-drawer-title">Swap route &amp; safety checks</h2>
+        </div>
+        <button type="button" class="icon-btn sheet-close-btn" id="close-math-drawer" aria-label="Close payment details drawer">
+          <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5.5 5.5 14.5 14.5M14.5 5.5l-9 9" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="drawer-scroll-body">
+        <!-- 1. Safety Guardrail Checks -->
+        <div class="drawer-section">
+          <span class="eyebrow">Consumer safety checks</span>
+          <div class="checks-list" id="drawer-checks-list">
+            <!-- Populated from quote.guardrail.checks -->
+          </div>
+        </div>
+
+        <hr class="hairline">
+
+        <!-- 2. Exact Quote & Slippage Ceiling -->
+        <div class="drawer-section">
+          <span class="eyebrow">Swap math &amp; slippage ceiling</span>
+          <div class="kv-list" id="drawer-quote-kv">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <hr class="hairline">
+
+        <!-- 3. Jupiter Route Hops -->
+        <div class="drawer-section">
+          <span class="eyebrow">Swap route venues</span>
+          <div class="route-hops" id="drawer-route-hops">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <hr class="hairline">
+
+        <!-- 4. Solana Pay Settlement Addresses -->
+        <div class="drawer-section">
+          <span class="eyebrow">Merchant settlement details</span>
+          <div class="kv-list" id="drawer-settlement-kv">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <hr class="hairline">
+
+        <!-- 5. Mainnet Dry-Run Proof Log -->
+        <div class="drawer-section">
+          <div class="section-eyebrow-row">
+            <span class="eyebrow">Mainnet dry-run trace</span>
+            <span class="honesty-pill">Zero real funds moved</span>
+          </div>
+          <div id="drawer-sim-summary" class="drawer-sim-box">
+            Run "Verify on Solana Mainnet (Dry-Run)" to inspect live compute units, slot, and program logs.
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Subtle Floating Toast Region (Theme-matched, never harsh black on light) -->
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
